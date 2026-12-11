@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOX | Video Editor & Frontend Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07060f; --panel:#0c0924; --text:#eef0ff;
+    --neon:#39ff88; --cyan:#22e6ff; --hot:#ff2e88; --purple:#9b5cff;
+    --rgb-soft:linear-gradient(120deg,rgba(255,90,122,.55),rgba(255,179,90,.5),rgba(255,230,107,.45),rgba(90,240,160,.5),rgba(90,216,255,.55),rgba(122,140,255,.55),rgba(199,122,255,.55));
+    --rgb:linear-gradient(90deg,#ff0040,#ff9500,#ffee00,#00ff6a,#00e5ff,#3d5afe,#d500f9,#ff0040);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:500;color:var(--text);line-height:1.5;min-height:100vh;background:var(--bg)}
+
+  /* RGB colour glow that cycles through every hue */
+  body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -8%,rgba(96,78,210,.30),transparent 70%),
+      radial-gradient(ellipse 60% 40% at 100% 100%,rgba(0,140,200,.14),transparent 70%),
+      radial-gradient(ellipse 60% 40% at 0% 100%,rgba(140,40,120,.12),transparent 70%),
+      radial-gradient(ellipse 120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
+
+  /* moving grid floor */
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.10;
+    background-image:linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%)}
+  @keyframes grid{to{background-position:0 44px}}
+
+  .wrap{position:relative;max-width:720px;margin:0 auto;padding:20px 16px 60px}
+  h1,h2,h3{font-family:'Orbitron',sans-serif;line-height:1.15}
+  section{margin-top:30px}
+  h2{font-size:1.25rem;margin-bottom:14px;background:var(--rgb);background-size:100% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+  @keyframes rgbmove{to{background-position:300% 0}}
+
+  /* panels with a moving RGB border */
+  .card{border:2px solid transparent;border-radius:34px;padding:20px;box-shadow:0 24px 50px -12px rgba(0,0,0,.75),0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+    background:linear-gradient(160deg,#15122f,#0a091b) padding-box,var(--rgb-soft) border-box;
+    background-size:100% 100%,100% 100%;
+    }
+  @keyframes rgbmove2{to{background-position:0 0,300% 0}}
+
+  .hero{text-align:center;padding:34px 20px}
+  .avatar{width:140px;height:140px;margin:0 auto 18px;background:#14102f center/cover no-repeat;display:grid;place-items:center;
+    font-family:'Orbitron';font-size:2.6rem;font-weight:900;color:var(--neon);
+    border-radius:50%;box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 0 3px rgba(255,255,255,.12)}
+  @keyframes glow{to{filter:drop-shadow(0 0 14px #fff) hue-rotate(360deg)}}
+
+  /* SOX name: strong glitch */
+  .hero h1{position:relative;display:inline-block;font-size:clamp(3.8rem,21vw,6.6rem);font-weight:900;letter-spacing:.04em;color:#fff;
+    text-shadow:0 8px 24px rgba(0,0,0,.5);animation:jitter 2.4s infinite steps(1)}
+  .hero h1::before,.hero h1::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;overflow:hidden}
+  .hero h1::before{color:#ff0040;text-shadow:none;animation:slice1 2.4s infinite steps(1);mix-blend-mode:screen}
+  .hero h1::after{color:#00e5ff;text-shadow:none;animation:slice2 2.4s infinite steps(1);mix-blend-mode:screen}
+  @keyframes jitter{
+    0%,40%,100%{transform:none}
+    41%{transform:translate(-5px,2px) skewX(-8deg)}
+    43%{transform:translate(6px,-3px) skewX(6deg)}
+    45%{transform:translate(-3px,0)}
+    47%{transform:none}
+    80%{transform:translate(4px,0) skewX(5deg)}
+    82%{transform:translate(-6px,2px)}
+    84%{transform:none}}
+  @keyframes slice1{
+    0%,40%,100%{clip-path:inset(0 0 100% 0);transform:none}
+    41%{clip-path:inset(10% 0 60% 0);transform:translate(-9px,0)}
+    43%{clip-path:inset(55% 0 15% 0);transform:translate(8px,0)}
+    45%{clip-path:inset(30% 0 40% 0);transform:translate(-6px,0)}
+    47%{clip-path:inset(0 0 100% 0)}
+    80%{clip-path:inset(65% 0 5% 0);transform:translate(10px,0)}
+    84%{clip-path:inset(0 0 100% 0)}}
+  @keyframes slice2{
+    0%,40%,100%{clip-path:inset(0 0 100% 0);transform:none}
+    42%{clip-path:inset(60% 0 10% 0);transform:translate(9px,0)}
+    44%{clip-path:inset(5% 0 70% 0);transform:translate(-8px,0)}
+    46%{clip-path:inset(40% 0 30% 0);transform:translate(7px,0)}
+    47%{clip-path:inset(0 0 100% 0)}
+    81%{clip-path:inset(15% 0 55% 0);transform:translate(-10px,0)}
+    84%{clip-path:inset(0 0 100% 0)}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+
+  .role{font-family:'Orbitron';font-size:.85rem;color:var(--cyan);margin-top:8px;letter-spacing:.06em}
+  .tagline{margin:14px auto 0;max-width:36ch}
+
+  .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+  .btn{display:inline-block;padding:13px 24px;font-family:'Orbitron';font-size:.8rem;font-weight:700;text-decoration:none;color:#05040f;
+    background:linear-gradient(180deg,#ffffff,#d6d9f5);transition:transform .12s;
+    border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+  .btn:active{transform:scale(.95)}
+  .btn.wa{background:#3df08a}
+  a:focus-visible,.chip:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .svc{padding:16px}
+  .svc .emo{font-size:1.7rem}
+  .svc h3{font-size:.85rem;margin:6px 0 4px;color:#fff}
+  .svc p{font-size:1rem;opacity:.9}
+  .dev h3{color:var(--neon);font-size:1rem;margin-bottom:8px}
+
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{border:1.5px solid var(--cyan);background:transparent;color:var(--text);padding:7px 18px;font:inherit;font-weight:700;cursor:pointer;
+    border-radius:999px}
+  .chip.on{background:#fff;color:#05040f;border-color:#fff}
+
+  .videos{display:grid;gap:14px}
+  .vid{display:block;text-decoration:none;color:var(--text);padding:0;overflow:hidden}
+  .thumb{aspect-ratio:16/9;background:#14102f center/cover no-repeat;position:relative}
+  .play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(transparent 50%,rgba(5,4,15,.85))}
+  .play span{width:58px;height:58px;border-radius:50%;background:var(--neon);color:#05040f;display:grid;place-items:center;font-size:1.4rem;padding-left:4px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+  .vinfo{padding:14px 18px 16px}
+  .vinfo h3{font-size:.95rem}
+  .vinfo p{font-size:.95rem;color:var(--cyan)}
+
+  .contact{text-align:center}
+  .links{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px}
+  footer{text-align:center;margin-top:30px;font-size:.95rem;opacity:.8}
+
+  @media (min-width:900px){
+    .wrap{max-width:1100px;padding:40px 24px 80px}
+    .hero{padding:56px 40px}
+    .grid{grid-template-columns:repeat(4,1fr)}
+    .videos{grid-template-columns:repeat(3,1fr)}
+    .tagline{max-width:52ch;font-size:1.25rem}
+    .links{flex-direction:row;justify-content:center;flex-wrap:wrap}
+    .btn:hover{transform:translateY(-3px);filter:brightness(1.15)}
+    .vid:hover .play span{transform:scale(1.15)}
+  }
+  @supports (corner-shape:squircle){
+    .card{corner-shape:squircle;border-radius:58px}
+    .btn,.chip{corner-shape:squircle}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card hero">
+    <div class="avatar" id="avatar"></div>
+    <h1 id="name"></h1>
+    <p class="role" id="role"></p>
+    <p class="tagline" id="tagline"></p>
+    <div class="btns">
+      <a class="btn wa" id="waBtn" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      <a class="btn" href="#work">See my work</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>About me</h2>
+    <div class="card"><p id="about"></p></div>
+  </section>
+
+  <section>
+    <h2>What I do</h2>
+    <div class="grid" id="services"></div>
+  </section>
+
+  <section id="work">
+    <h2>My work</h2>
+    <div class="chips" id="chips"></div>
+    <div class="videos" id="videos"></div>
+  </section>
+
+  <section>
+    <h2>Need a website?</h2>
+    <div class="card dev">
+      <h3 id="devTitle"></h3>
+      <p id="devText"></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="card contact">
+      <h2 style="margin-bottom:6px">Ready to start a project?</h2>
+      <p>Send me a message and let's cook.</p>
+      <div class="links" id="links"></div>
+    </div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+/* =====================================================
+   SOX, THIS IS THE ONLY PART YOU NEED TO EDIT
+   ===================================================== */
+const SITE = {
+  name: "SOX",
+  role: "VIDEO EDITOR  //  FRONTEND DEVELOPER",
+  tagline: "Silence. Observance. X factor. I turn raw footage into videos people actually finish watching.",
+
+  photo: "photo.jpg",
+
+  about: "I'm Sox, a video editor from Ilorin, Nigeria. I edit gaming montages, short-form clips and story videos, and I run EnyGamer where I post Free Fire gameplay. Video editing is my main focus right now.",
+
+  // WhatsApp number: country code, no plus, no spaces (Nigeria = 234, drop the first 0)
+  whatsapp: "2347075780116",
+  whatsappMessage: "Hi Sox, I saw your portfolio and I have a project.",
+
+  youtube: "https://www.youtube.com/@enygamer3504",
+  tiktok: "https://www.tiktok.com/@enygamer5",
+
+  services: [
+    { emoji: "🎮", title: "GAMING EDITS", text: "Montages, highlights and fast cuts." },
+    { emoji: "📱", title: "SHORT-FORM", text: "Reels, TikToks and Shorts." },
+    { emoji: "🎬", title: "STORY VIDEOS", text: "Long-form edits with narrative flow." },
+    { emoji: "💻", title: "FRONTEND DEV", text: "Websites built with HTML, CSS and JavaScript." }
+  ],
+
+  devTitle: "Frontend developer on the side",
+  devText: "I'm also an experienced frontend developer. If you have a website you want built, I can help you design it and bring it to life with clean HTML, CSS and JavaScript.",
+
+  // Each video: paste its Mega link in "link". Thumbnail pictures go in the same folder.
+  videos: [
+    { title: "Short clip",  category: "Short",  link: "https://mega.nz/file/1yZyyayK#s6Lnm5aDqBdZZMb3S_kkqdr2Cfk40oxFBqDsJQOBnEA", thumb: "PNG1.png" },
+    { title: "Long clip",   category: "Long",   link: "https://mega.nz/file/tjRTDJYI#5ZArcFtT0bgwpr-bkrIzvwfTmEiqSjtONlgYLznGOuo", thumb: "PNG2.png" },
+    { title: "Random clip", category: "Random", link: "https://mega.nz/file/Q6RUVQJA#pb8UKH_AJrS5uP6-MZxZkGibdGTNNvES0sl_G7u99II", thumb: "PNG3.png" }
+  ]
+};
+/* ===================== END OF EDIT AREA ===================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.title = SITE.name + " | Video Editor & Frontend Developer";
+$("name").textContent = SITE.name;
+$("name").setAttribute("data-text", SITE.name);
+$("role").textContent = SITE.role;
+$("tagline").textContent = SITE.tagline;
+$("about").textContent = SITE.about;
+$("devTitle").textContent = SITE.devTitle;
+$("devText").textContent = SITE.devText;
+$("footer").textContent = "© " + new Date().getFullYear() + " " + SITE.name + ". Built by me.";
+
+const av = $("avatar");
+av.textContent = SITE.name.charAt(0);
+const img = new Image();
+img.onload = () => { av.style.backgroundImage = `url("${SITE.photo}")`; av.textContent = ""; };
+img.src = SITE.photo;
+
+const waLink = "https://wa.me/" + SITE.whatsapp + "?text=" + encodeURIComponent(SITE.whatsappMessage);
+$("waBtn").href = waLink;
+
+$("services").innerHTML = SITE.services.map(s =>
+  `<div class="card svc"><div class="emo">${esc(s.emoji)}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`
+).join("");
+
+const cats = ["All", ...new Set(SITE.videos.map(v => v.category))];
+let active = "All";
+function drawVideos(){
+  $("videos").innerHTML = SITE.videos
+    .filter(v => active === "All" || v.category === active)
+    .map(v => `<a class="card vid" href="${esc(v.link)}" target="_blank" rel="noopener">
+        <div class="thumb" style="${v.thumb ? `background-image:url('${esc(v.thumb)}')` : ""}"><div class="play"><span>▶</span></div></div>
+        <div class="vinfo"><h3>${esc(v.title)}</h3><p>${esc(v.category)}</p></div></a>`).join("");
+}
+function drawChips(){
+  $("chips").innerHTML = cats.map(c =>
+    `<button class="chip ${c === active ? "on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(b => b.onclick = () => { active = b.dataset.c; drawChips(); drawVideos(); });
+}
+drawChips(); drawVideos();
+
+$("links").innerHTML =
+  `<a class="btn wa" href="${waLink}" target="_blank" rel="noopener">WhatsApp me</a>` +
+  `<a class="btn" href="${esc(SITE.youtube)}" target="_blank" rel="noopener">YouTube</a>` +
+  `<a class="btn" href="${esc(SITE.tiktok)}" target="_blank" rel="noopener">TikTok</a>`;
+</script>
+</body>
+</html>
